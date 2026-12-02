@@ -49,10 +49,3 @@
 | **Munch Bakery** | Mobile-first multi-store bakery ordering app with Apple Pay & SMS updates | React, Laravel API, MyFatoorah | [Live ↗](https://munchcake.com/) |
 
 ---
-
-### 📊 GitHub Stats
-
-<p align="left">
-  <img src="https://github-readme-stats.vercel.app/api?username=naveenkumar555-dev&show_icons=true&theme=tokyonight" alt="Naveen's GitHub Stats" height="165" />
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=naveenkumar555-dev&layout=compact&theme=tokyonight" alt="Top Languages" height="165" />
-</p>
