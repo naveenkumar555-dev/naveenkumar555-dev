@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naveen Kumar — Full Stack Developer</title>
+<meta name="description" content="Full Stack Developer with 4.5+ years of experience in React, Next.js, TypeScript, Node.js and PostgreSQL. Offline-first PWAs, integrations and client web apps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0c; --bg2:#141416; --ink:#f2f0ea; --muted:#85857f; --line:#26262a; --accent:#c6ff4d;
+    --sans:"Space Grotesk",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    --serif:"Instrument Serif",Georgia,serif;
+    --ease:cubic-bezier(.77,0,.18,1);
+    --out:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;font-size:clamp(14px,1.05vw,16px)}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body.loading{overflow:hidden}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  ::selection{background:var(--accent);color:#000}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+  em{font-family:var(--serif);font-style:italic;font-weight:400}
+
+  /* grain */
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.05;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+
+  /* progress + cursor */
+  #bar{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left;z-index:100}
+  #dot,#ring{position:fixed;top:0;left:0;pointer-events:none;z-index:120;border-radius:50%;display:none}
+  #dot{width:6px;height:6px;background:var(--accent);margin:-3px 0 0 -3px}
+  #ring{width:38px;height:38px;border:1px solid rgba(242,240,234,.5);margin:-19px 0 0 -19px;transition:width .3s var(--out),height .3s var(--out),margin .3s var(--out),background .3s,border-color .3s}
+  #ring.hot{width:72px;height:72px;margin:-36px 0 0 -36px;background:rgba(198,255,77,.12);border-color:var(--accent)}
+  @media (hover:hover) and (pointer:fine){#dot,#ring{display:block} body,a,button{cursor:none}}
+
+  /* loader */
+  #loader{position:fixed;inset:0;background:var(--accent);color:#000;z-index:200;display:flex;align-items:flex-end;justify-content:space-between;padding:32px;transition:transform .9s var(--ease)}
+  #loader.done{transform:translateY(-100%)}
+  #loader .n{font-size:clamp(4rem,16vw,12rem);font-weight:700;line-height:.85;letter-spacing:-.04em}
+  #loader .t{font-family:var(--serif);font-style:italic;font-size:1.4rem}
+
+  /* nav */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:50;mix-blend-mode:difference;color:#fff}
+  .nav .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+  .nav a{font-size:.9rem}
+  .nav .links{display:flex;gap:28px}
+  .nav .links a{position:relative}
+  .nav .links a::after{content:"";position:absolute;left:0;bottom:-3px;height:1px;width:100%;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--out)}
+  .nav .links a:hover::after{transform:scaleX(1);transform-origin:left}
+  .logo{font-weight:700;letter-spacing:-.02em}
+
+  /* mobile menu */
+  .burger{display:none;width:40px;height:40px;position:relative;color:inherit;margin-right:-8px}
+  .burger span{position:absolute;left:9px;right:9px;height:2px;background:currentColor;border-radius:2px;transition:transform .45s var(--out),top .45s var(--out)}
+  .burger span:nth-child(1){top:15px}.burger span:nth-child(2){top:23px}
+  body.menu-open .burger span:nth-child(1){top:19px;transform:rotate(45deg)}
+  body.menu-open .burger span:nth-child(2){top:19px;transform:rotate(-45deg)}
+  #menu{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:72px 28px 40px;
+    clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .7s var(--ease),visibility 0s .7s}
+  body.menu-open #menu{clip-path:inset(0);visibility:visible;transition:clip-path .7s var(--ease),visibility 0s 0s}
+  body.menu-open{overflow:hidden}
+  #menu a.item{font-size:1.6rem;font-weight:600;letter-spacing:-.03em;line-height:1.2;padding:16px 0;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:16px;
+    opacity:0;transform:translateY(26px);transition:opacity .5s,transform .6s var(--out),color .3s}
+  #menu a.item small{font-size:.7rem;font-weight:400;color:var(--accent);letter-spacing:0;min-width:24px}
+  #menu a.item:active,#menu a.item.act{color:var(--accent)}
+  body.menu-open #menu a.item{opacity:1;transform:none;transition-delay:calc(.25s + var(--i)*.07s)}
+  #menu .foot{margin-top:28px;color:var(--muted);font-size:.8rem;opacity:0;transition:opacity .6s .6s}
+  body.menu-open #menu .foot{opacity:1}
+  #menu .foot a{color:var(--ink)}
+  @media(max-width:700px){.nav .links{display:none}.burger{display:block}}
+  @media(min-width:701px){#menu{display:none}}
+
+  /* hero */
+  .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:100px 0 40px;position:relative;overflow:hidden}
+  .blob{position:absolute;width:55vw;height:55vw;max-width:760px;max-height:760px;right:-12vw;top:6vh;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,rgba(198,255,77,.35),rgba(198,255,77,0) 62%);filter:blur(30px);will-change:transform}
+  .hero .wrap{width:100%}
+  .hero .tag{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:.9rem;margin-bottom:28px}
+  .hero .tag i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(198,255,77,.6);animation:pulse 2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(198,255,77,0)}100%{box-shadow:0 0 0 0 rgba(198,255,77,0)}}
+  h1{font-size:clamp(3.4rem,min(12.5vw,23vh),10.5rem);line-height:.86;letter-spacing:-.055em;font-weight:700}
+  h1 .line{display:block;overflow:hidden;padding-bottom:.06em}
+  h1 .ch{display:inline-block;transform:translateY(110%);transition:transform 1s var(--out)}
+  body.ready h1 .ch{transform:none}
+  h1 .line:nth-child(2){font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.04em;color:var(--accent)}
+  .hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-top:32px;flex-wrap:wrap}
+  .role{font-size:clamp(1.1rem,1.9vw,1.6rem);letter-spacing:-.02em;max-width:780px;line-height:1.3}
+  .swap{display:inline-block;height:1.3em;overflow:hidden;vertical-align:top;color:var(--accent);white-space:nowrap;transition:width .7s var(--ease)}
+  .swap #swap{display:block;transition:transform .7s var(--ease)}
+  .swap #swap span{display:block;width:max-content;height:1.3em;line-height:1.3em}
+  .scroll{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:10px}
+  .scroll b{display:block;width:1px;height:46px;background:linear-gradient(var(--accent),transparent);animation:drop 1.8s infinite}
+  @keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* marquee */
+  .marquee{border-block:1px solid var(--line);overflow:hidden;padding:26px 0;white-space:nowrap;user-select:none}
+  .marquee .track{display:inline-flex;gap:0;animation:run 34s linear infinite}
+  .marquee.rev .track{animation-direction:reverse;animation-duration:42s}
+  .marquee:hover .track{animation-play-state:paused}
+  .marquee span{font-size:clamp(1.6rem,3.4vw,2.8rem);font-weight:700;letter-spacing:-.03em;padding:0 24px;display:inline-flex;align-items:center;gap:56px}
+  .marquee span::after{content:"✦";color:var(--accent);font-size:.5em}
+  .marquee.alt span{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--muted)}
+  @keyframes run{to{transform:translateX(-50%)}}
+
+  /* sections */
+  section{padding:100px 0}
+  .label{font-size:.85rem;color:var(--muted);display:flex;gap:14px;align-items:center;margin-bottom:36px}
+  .label::before{content:"";width:36px;height:1px;background:var(--accent)}
+
+  /* about */
+  .about p{font-size:clamp(1.4rem,3vw,2.6rem);line-height:1.15;letter-spacing:-.03em;font-weight:500;max-width:1050px}
+  .about .w{opacity:.16;transition:opacity .3s}
+  .about .w.on{opacity:1}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:64px}
+  .fact{background:var(--bg);padding:24px}
+  .fact b{display:block;font-size:clamp(2rem,3.6vw,3rem);letter-spacing:-.04em;line-height:1}
+  .fact b em{color:var(--accent)}
+  .fact small{color:var(--muted);font-size:.88rem}
+
+  /* reveal */
+  .rv{opacity:0;transform:translateY(40px);transition:opacity .9s var(--out),transform .9s var(--out);transition-delay:var(--d,0s)}
+  .rv.in{opacity:1;transform:none}
+
+  /* work */
+  .work h2,.exp h2,.contact h2{font-size:clamp(2.2rem,5.6vw,4.8rem);letter-spacing:-.05em;line-height:.98;font-weight:700;margin-bottom:44px}
+  .rows{border-top:1px solid var(--line)}
+  .row{border-bottom:1px solid var(--line);position:relative}
+  .row-h{width:100%;display:grid;grid-template-columns:70px 1fr auto 48px;gap:20px;align-items:center;text-align:left;padding:24px 0;transition:padding .5s var(--out),color .3s}
+  .row-h .num{color:var(--muted);font-size:.9rem}
+  .row-h .ttl{font-size:clamp(1.3rem,2.7vw,2.3rem);letter-spacing:-.04em;font-weight:500;transition:transform .5s var(--out)}
+  .row-h .kind{color:var(--muted);font-size:.9rem;text-align:right}
+  .row-h .plus{width:36px;height:36px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:transform .5s var(--out),background .3s,color .3s,border-color .3s}
+  .row-h:hover .ttl{transform:translateX(18px);color:var(--accent)}
+  .row-h:hover .plus{background:var(--accent);color:#000;border-color:var(--accent)}
+  .row.open .plus{transform:rotate(45deg)}
+  .row-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s var(--out)}
+  .row.open .row-b{grid-template-rows:1fr}
+  .row-b>div{overflow:hidden}
+  .row-in{display:grid;grid-template-columns:70px 1.4fr 1fr;gap:20px;padding:0 0 44px}
+  .row-in p{color:#bdbcb5;font-size:1.05rem;max-width:640px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+  .chips span{border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:.8rem;color:#cfcec7;transition:all .25s}
+  .chips span:hover{border-color:var(--accent);color:var(--accent)}
+  .vis{display:inline-flex;gap:8px;align-items:center;margin-top:22px;font-weight:500;border-bottom:1px solid var(--accent);padding-bottom:2px}
+  .vis:hover{color:var(--accent)}
+  @media(max-width:760px){
+    .row-h{grid-template-columns:34px 1fr 40px}.row-h .kind{display:none}
+    .row-in{grid-template-columns:1fr}.row-in>:first-child{display:none}
+  }
+
+  /* experience */
+  .exp{background:var(--bg2)}
+  .job{display:grid;grid-template-columns:220px 1fr;gap:32px;padding:36px 0;border-top:1px solid var(--line)}
+  .job .when{color:var(--muted);font-size:.95rem}
+  .job h3{font-size:clamp(1.5rem,2.7vw,2.3rem);letter-spacing:-.04em;line-height:1.05;font-weight:500}
+  .job .role-t{color:var(--accent);margin:8px 0 22px;font-family:var(--serif);font-style:italic;font-size:1.25rem}
+  .job ul{list-style:none;max-width:760px}
+  .job li{color:#bdbcb5;padding:12px 0 12px 28px;position:relative;border-top:1px dashed var(--line)}
+  .job li::before{content:"→";position:absolute;left:0;color:var(--accent)}
+  @media(max-width:800px){.job{grid-template-columns:1fr;gap:12px}}
+
+  /* skills */
+  .skills{padding:0}
+  .grid-s{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:64px}
+  .gs{background:var(--bg);padding:26px;transition:background .4s}
+  .gs:hover{background:var(--bg2)}
+  .gs h4{color:var(--accent);font-weight:500;font-size:.85rem;margin-bottom:18px}
+
+  @media(max-width:900px){.facts{grid-template-columns:repeat(2,1fr)}.grid-s{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.grid-s{grid-template-columns:1fr}.hero .tag{font-size:.8rem}}
+
+  /* contact */
+  .contact{text-align:left;padding-bottom:50px}
+  .mail{display:block;font-size:clamp(1.4rem,4.8vw,4.2rem);letter-spacing:-.05em;font-weight:700;line-height:1.05;word-break:break-word;transition:color .3s}
+  .mail em{color:var(--accent)}
+  .mail:hover{color:var(--accent)}
+  .socials{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+  .mag{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:13px 26px;transition:background .3s,color .3s,border-color .3s,transform .25s var(--out);will-change:transform}
+  .mag:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+  footer{border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:.85rem}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition-duration:.01ms!important}
+    .rv{opacity:1;transform:none;filter:none}h1 .ch{transform:none}.about .w{opacity:1}
+  }
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:4px}
+
+  /* nav hide/show + scrollspy */
+  .nav{transition:transform .6s var(--out)}
+  .nav.hide{transform:translateY(-100%)}
+  .nav .links a.act::after{transform:scaleX(1);transform-origin:left}
+
+  /* hero entrance + cursor spotlight */
+  .hero .hi{font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,2.4vw,2.1rem);color:var(--muted);margin-bottom:4px}
+  .hero .tag,.hero .hi,.hero-foot{opacity:0;transform:translateY(24px);transition:opacity 1s var(--out) .9s,transform 1s var(--out) .9s}
+  .hero-foot{transition-delay:1.1s}
+  body.ready .hero .tag,body.ready .hero .hi,body.ready .hero-foot{opacity:1;transform:none}
+  .hero .hi{transition-delay:.7s}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;
+    background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(198,255,77,.10),transparent 60%)}
+  .hero:hover::before{opacity:1}
+  body.settled h1 .ch{transition:transform .5s var(--out),color .3s}
+  body.settled h1 .ch:hover{transform:translateY(-.05em) skewX(-6deg);color:var(--accent)}
+  body.settled h1 .line:nth-child(2) .ch:hover{color:var(--ink)}
+
+  /* heading blur-in */
+  h2.rv{filter:blur(8px);transition:opacity .9s var(--out),transform .9s var(--out),filter .9s var(--out)}
+  h2.rv.in{filter:blur(0)}
+
+  /* project row sweep */
+  .row{isolation:isolate}
+  .row::before{content:"";position:absolute;inset:0 -32px;background:var(--bg2);transform:scaleY(0);transform-origin:bottom;transition:transform .55s var(--out);z-index:-1}
+  .row:hover::before,.row.open::before{transform:scaleY(1)}
+  .row-h{transition:padding .5s var(--out),color .3s}
+  .row-h:hover{padding-left:0}
+
+  /* experience line draw */
+  .job{border-top:none;position:relative}
+  .job::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--line);transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--out)}
+  .job.in::before{transform:scaleX(1)}
+  .job li{transition:padding-left .4s var(--out),color .3s}
+  .job li:hover{padding-left:38px;color:var(--ink)}
+
+  /* skill cards spotlight */
+  .gs{position:relative;overflow:hidden}
+  .gs::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s;
+    background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),rgba(198,255,77,.12),transparent 70%)}
+  .gs:hover::before{opacity:1}
+  .gs>*{position:relative}
+
+  /* facts hover */
+  .fact{transition:background .4s,transform .5s var(--out)}
+  .fact:hover{background:var(--bg2)}
+</style>
+<noscript><style>#loader{display:none}body.loading{overflow:auto}.rv,.hero .tag,.hero .hi,.hero-foot{opacity:1!important;transform:none!important;filter:none!important}h1 .ch{transform:none}.about .w{opacity:1}</style></noscript>
+</head>
+<body class="loading">
+
+<div id="bar"></div><div id="dot"></div><div id="ring"></div>
+
+<div id="loader"><div class="t">Naveen Kumar — Portfolio</div><div class="n" id="count">0</div></div>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#top" class="logo">NK©</a>
+    <nav class="links">
+      <a href="#about">About</a><a href="#work">Work</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+  </div>
+</header>
+<div id="menu" aria-hidden="true">
+  <a class="item" href="#about" style="--i:0"><small>01</small>About</a>
+  <a class="item" href="#work" style="--i:1"><small>02</small>Work</a>
+  <a class="item" href="#experience" style="--i:2"><small>03</small>Experience</a>
+  <a class="item" href="#contact" style="--i:3"><small>04</small>Contact</a>
+  <div class="foot">Say hello — <a href="mailto:nkundal555@gmail.com">nkundal555@gmail.com</a></div>
+</div>
+
+<main id="top">
+
+  <section class="hero" style="padding-bottom:48px">
+    <div class="blob" id="blob"></div>
+    <div class="wrap">
+      <div class="tag"><i></i> Available for new opportunities · Pathankot, India</div>
+      <p class="hi">Hi, I'm</p>
+      <h1 aria-label="Naveen Kumar">
+        <span class="line" data-split>Naveen</span>
+        <span class="line" data-split>Kumar</span>
+      </h1>
+      <div class="hero-foot">
+        <p class="role">Full Stack Developer building <span class="swap"><span id="swap">
+          <span>offline-first PWAs</span><span>API integrations</span><span>browser add-ons</span><span>client web apps</span><span>offline-first PWAs</span>
+        </span></span> with React, Next.js &amp; Node.</p>
+        <div class="scroll"><b></b> Scroll</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="track" data-marquee="React|Next.js|TypeScript|Node.js|PostgreSQL|Fastify|Prisma|Supabase|Socket.IO|Stripe"></div>
+  </div>
+
+  <section class="about" id="about">
+    <div class="wrap">
+      <div class="label">( 01 ) About</div>
+      <p id="about-text">4.5+ years building client web apps, offline-first PWAs and integrations with third-party services. I handle the work from writing the code to deploying it: database design, APIs, tests and production releases.</p>
+      <div class="facts">
+        <div class="fact rv"><b data-count="4.5" data-plus>4.5+</b><small>Years of experience</small></div>
+        <div class="fact rv" style="--d:.1s"><b data-count="6">6</b><small>Featured projects</small></div>
+        <div class="fact rv" style="--d:.2s"><b data-count="3">3</b><small>Chrome, Gmail &amp; Outlook add-ons</small></div>
+        <div class="fact rv" style="--d:.3s"><b><em>E2E</em></b><small>Code, tests, deploy</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work" style="padding-top:60px">
+    <div class="wrap">
+      <div class="label">( 02 ) Selected work</div>
+      <h2 class="rv">Things I've <em>built</em></h2>
+      <div class="rows" id="rows"></div>
+    </div>
+  </section>
+
+  <section class="exp" id="experience">
+    <div class="wrap">
+      <div class="label">( 03 ) Experience</div>
+      <h2 class="rv">Where I've <em>worked</em></h2>
+
+      <div class="job rv">
+        <div class="when">Jun 2023 — Present<br>Mohali, Punjab</div>
+        <div>
+          <h3>Logical Quad</h3>
+          <div class="role-t">Full Stack Developer</div>
+          <ul>
+            <li>Built and delivered full stack client web apps, offline-first PWAs and email add-ons using React, Next.js, TypeScript and Node.js. Owned schema design, code reviews and production releases.</li>
+            <li>Developed backend APIs, webhooks and sync jobs connecting client apps with third-party services (OAuth, XML/SFTP, payment and accounting tools), with retry queues and logging so failed syncs are traceable instead of fixed by hand.</li>
+            <li>Designed PostgreSQL and MySQL data models with role-based access control, and tuned slow queries to keep multi-user dashboards responsive.</li>
+            <li>Wrote automated tests with Vitest and React Testing Library to catch bugs before release.</li>
+            <li>Deployed releases to AWS-hosted servers using Git and PM2, and ran production database migrations.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="job rv">
+        <div class="when">Apr 2022 — Jun 2023<br>Mohali, Punjab</div>
+        <div>
+          <h3>LBM Solutions Pvt. Ltd.</h3>
+          <div class="role-t">Software Developer</div>
+          <ul>
+            <li>Built RESTful APIs in Node.js with Sequelize ORM (MySQL) and responsive React frontends for cryptocurrency and other client web platforms.</li>
+            <li>Worked across frontend and backend features, third-party API integrations and production bug fixes, using Git/GitHub branches and code reviews for every change.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="job rv">
+        <div class="when">2016 — 2019</div>
+        <div>
+          <h3>B.Sc. IT</h3>
+          <div class="role-t">Guru Nanak Dev University</div>
+          <ul><li>SRPA Adarsh Bhartia College, Pathankot, Punjab.</li>
+          <li>Certification: <a href="https://udemy-certificate.s3.amazonaws.com/image/UC-c8049687-971d-4b62-b0cc-900a9635517d.jpg" target="_blank" rel="noopener" style="color:var(--accent)">Generative AI Essentials: Prompt Engineering Masterclass (Udemy)</a></li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="skills" id="skills">
+    <div class="marquee alt rev" aria-hidden="true"><div class="track" data-marquee="Vitest|React Testing Library|AWS|PM2|Vercel|QuickBooks|Shopify|Sanity|Laravel|GraphQL|Webhooks|IndexedDB|MongoDB|MySQL"></div></div>
+    <div class="wrap">
+      <div class="grid-s">
+        <div class="gs rv"><h4>Languages</h4><div class="chips"><span>TypeScript</span><span>JavaScript ES6+</span><span>SQL</span></div></div>
+        <div class="gs rv" style="--d:.08s"><h4>Frontend</h4><div class="chips"><span>React</span><span>Next.js</span><span>HTML5</span><span>CSS3</span><span>PWA</span><span>Service Workers</span></div></div>
+        <div class="gs rv" style="--d:.16s"><h4>Backend</h4><div class="chips"><span>Node.js</span><span>Express</span><span>Fastify</span><span>Laravel API</span><span>REST</span><span>GraphQL</span><span>Webhooks</span><span>Socket.IO</span></div></div>
+        <div class="gs rv"><h4>Databases</h4><div class="chips"><span>PostgreSQL</span><span>MySQL</span><span>MongoDB</span><span>IndexedDB</span><span>Prisma</span><span>Sequelize</span></div></div>
+        <div class="gs rv" style="--d:.08s"><h4>Integrations</h4><div class="chips"><span>Stripe</span><span>QuickBooks</span><span>Shopify (Gadget.dev)</span><span>Sanity</span><span>Web Risk API</span><span>Google Calendar</span><span>XML/SFTP</span></div></div>
+        <div class="gs rv" style="--d:.16s"><h4>Tools &amp; Cloud</h4><div class="chips"><span>Git / GitHub</span><span>AWS</span><span>PM2</span><span>Vercel</span><span>Supabase</span><span>Vitest</span><span>Claude</span><span>Cursor AI</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="label">( 04 ) Contact</div>
+      <h2 class="rv">Let's build <em>something.</em></h2>
+      <a class="mail rv" href="mailto:nkundal555@gmail.com">nkundal555<em>@</em>gmail.com</a>
+      <div class="socials rv">
+        <a class="mag" href="https://www.linkedin.com/in/naveen-kumar-484934229" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="mag" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+        <!-- <a class="mag" href="Naveen_Kumar_Resume.pdf" download>Resume ↓</a> -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> Naveen Kumar</span><a href="#top">Back to top ↑</a></div></footer>
+
+<script>
+(() => {
+  const $ = (s, c=document) => c.querySelector(s), $$ = (s, c=document) => [...c.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  /* ---------- project data (edit links here) ---------- */
+  const projects = [
+    { t:'StealthShield', k:'Email & link safety', hue:78, link:'https://stealthshield.ai/',
+      d:'A Chrome Extension, Gmail Workspace Add-on and Outlook Add-in that scan emails and links in real time. They flag URL mismatches, brand impersonation and SPF/DKIM/DMARC failures, and check links with the Google Cloud Web Risk API. Fastify backend with rate limiting and JWT auth, plus a React dashboard with domain whitelisting, scan history and Stripe subscription billing.',
+      s:['Chrome Extension','Gmail API','Office.js','Fastify','React','Stripe','Web Risk API'] },
+    { t:'Preferred Property Inspections', k:'Offline-first PWA', hue:190, link:'https://app.preferredpropertyinspections.com.au/',
+      d:'Full-stack Next.js PWA with separate portals for Inspectors, Admin/QA and Real Estate Agents. Offline-first sync engine using IndexedDB and Service Workers: conditional inspection forms, photo compression, background uploads with retry logic, and server-side PDF reports.',
+      s:['Next.js','Supabase','IndexedDB','Service Workers','Vercel','RBAC'] },
+    { t:'Case Management System', k:'IIWisconsin · Full stack', hue:28, link:'https://iiwisconsin.com/',
+      d:'Platform covering cases, grants, staff allocation, department workflows, employee caseloads, housing assistance, inventory and balance sheets. Role-based access, real-time notifications with Socket.IO, QuickBooks sync over OAuth and Google Calendar scheduling.',
+      s:['React','TypeScript','Express','PostgreSQL','Prisma','Socket.IO','OAuth'] },
+    { t:'CommerceHub → ShipStation', k:'Retail automation', hue:300, link:'',
+      d:'A Node.js service that syncs orders from multiple vendor stores in CommerceHub (Rithum) into ShipStation using XML/SFTP and REST APIs. Automates fulfillment and shipping label routing, with webhook handlers for live tracking updates, retry queues and failure notifications.',
+      s:['Node.js','XML/SFTP','Webhooks','Retry queues'] },
+    { t:'Saicho Drinks', k:'Shopify + Sanity CMS', hue:140, link:'https://www.saichodrinks.com/pages/the-art-of-pairing',
+      d:'A custom Shopify app on Gadget.dev (React) connected to Sanity Studio APIs. It shows multiple blogs and individual articles in the Shopify admin and across the multi-region storefronts.',
+      s:['Shopify','Gadget.dev','Sanity','React'] },
+    { t:'Munch Bakery', k:'Mobile-first ordering', hue:350, link:'https://munchcake.com/',
+      d:'Mobile-first web app for a multi-store bakery chain: pick a store by location, browse products from third-party APIs, and customise cake and cupcake sizes. MyFatoorah payments (custom card checkout and Apple Pay), invoices and SMS updates.',
+      s:['React','Laravel API','MyFatoorah','Apple Pay','SMS'] }
+  ];
+  const rows = $('#rows');
+  projects.forEach((p,i) => {
+    const n = String(i+1).padStart(2,'0');
+    const r = document.createElement('div');
+    r.className = 'row rv'; r.dataset.i = i;
+    r.innerHTML = `
+      <button class="row-h" aria-expanded="false">
+        <span class="num">${n}</span><span class="ttl">${p.t}</span><span class="kind">${p.k}</span><span class="plus">+</span>
+      </button>
+      <div class="row-b"><div><div class="row-in">
+        <span></span><div><p>${p.d}</p>${p.link ? `<a class="vis" href="${p.link}" target="_blank" rel="noopener">View live ↗</a>` : ''}</div>
+        <div class="chips">${p.s.map(x=>`<span>${x}</span>`).join('')}</div>
+      </div></div></div>`;
+    rows.appendChild(r);
+  });
+  rows.addEventListener('click', e => {
+    const b = e.target.closest('.row-h'); if(!b) return;
+    const row = b.parentElement, open = !row.classList.contains('open');
+    $$('.row.open', rows).forEach(x => { x.classList.remove('open'); $('.row-h',x).setAttribute('aria-expanded','false'); });
+    if(open){ row.classList.add('open'); b.setAttribute('aria-expanded','true'); }
+  });
+
+  /* ---------- split hero letters ---------- */
+  $$('[data-split]').forEach((el,li) => {
+    const txt = el.textContent; el.textContent = '';
+    [...txt].forEach((c,i) => {
+      const s = document.createElement('span'); s.className = 'ch'; s.textContent = c;
+      s.style.transitionDelay = (li*0.12 + i*0.05) + 's'; el.appendChild(s);
+    });
+  });
+
+  /* ---------- marquees ---------- */
+  $$('[data-marquee]').forEach(t => {
+    const items = t.dataset.marquee.split('|');
+    const html = items.map(x => `<span>${x}</span>`).join('');
+    t.innerHTML = html + html + html + html; // 4 copies, shifts by 50% => seamless
+  });
+
+  /* ---------- about word reveal ---------- */
+  const at = $('#about-text');
+  at.innerHTML = at.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+  const words = $$('.w', at);
+
+  /* ---------- loader ---------- */
+  const cnt = $('#count'), loader = $('#loader');
+  let c = 0;
+  const finish = () => {
+    loader.classList.add('done'); document.body.classList.remove('loading');
+    setTimeout(() => document.body.classList.add('ready'), 350);
+  };
+  if(reduce){ cnt.textContent = 100; finish(); }
+  else {
+    const tick = setInterval(() => {
+      c += Math.max(1, Math.round((100-c)/9)); if(c >= 100){ c = 100; clearInterval(tick); setTimeout(finish, 250); }
+      cnt.textContent = c;
+    }, 45);
+  }
+
+  /* ---------- rotating role ---------- */
+  const sw = $('#swap'), box = sw.parentElement, n = sw.children.length - 1; let k = 0;
+  const fit = () => { box.style.width = sw.children[k].offsetWidth + 'px'; };
+  fit(); document.fonts && document.fonts.ready.then(fit); addEventListener('resize', fit);
+  setInterval(() => {
+    k++; sw.style.transform = `translateY(${-k*1.3}em)`; fit();
+    if(k === n){ setTimeout(() => { sw.style.transition='none'; sw.style.transform='translateY(0)'; k=0; fit(); requestAnimationFrame(()=>requestAnimationFrame(()=>sw.style.transition='')); }, 720); }
+  }, 2200);
+
+  /* ---------- reveal + counters ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(!e.isIntersecting) return;
+    e.target.classList.add('in'); io.unobserve(e.target);
+    const num = $('[data-count]', e.target);
+    if(num && !reduce){
+      const to = parseFloat(num.dataset.count), dec = String(to).includes('.') ? 1 : 0, t0 = performance.now();
+      const step = t => { const p = Math.min(1,(t-t0)/1400), v = to*(1-Math.pow(1-p,3)); num.textContent = v.toFixed(dec)+(p===1 && num.hasAttribute('data-plus')?'+':''); if(p<1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }
+  }), {threshold:.15});
+  $$('.rv').forEach(el => io.observe(el));
+
+  /* ---------- scroll: progress, about words, blob parallax ---------- */
+  const bar = $('#bar'), blob = $('#blob');
+  const onScroll = () => {
+    const h = document.documentElement, y = scrollY;
+    bar.style.transform = `scaleX(${y/(h.scrollHeight-innerHeight)})`;
+    blob.style.transform = `translate3d(0,${y*.25}px,0) scale(${1+y/3000})`;
+    const r = at.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight*.85 - r.top) / (r.height + innerHeight*.35)));
+    const lit = Math.round(p*words.length);
+    words.forEach((w,i) => w.classList.toggle('on', i < lit));
+  };
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* ---------- cursor, peek card, magnetic buttons ---------- */
+  if(fine && !reduce){
+    const dot = $('#dot'), ring = $('#ring');
+    let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+    addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px,${my}px)`; });
+    const loop = () => {
+      rx += (mx-rx)*.16; ry += (my-ry)*.16;
+      ring.style.transform = `translate(${rx}px,${ry}px)`;
+      requestAnimationFrame(loop);
+    };
+    loop();
+    document.addEventListener('mouseover', e => { ring.classList.toggle('hot', !!e.target.closest('a,button')); });
+    $$('.mag').forEach(m => {
+      m.addEventListener('mousemove', e => { const b = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX-b.left-b.width/2)*.3}px,${(e.clientY-b.top-b.height/2)*.4}px)`; });
+      m.addEventListener('mouseleave', () => m.style.transform = '');
+    });
+  }
+
+  /* settle hero letters so hover isn't delayed */
+  setTimeout(() => { $$('h1 .ch').forEach(c => c.style.transitionDelay = '0s'); document.body.classList.add('settled'); }, reduce ? 0 : 3200);
+
+  /* mobile menu */
+  const burger = $('#burger'), menu = $('#menu');
+  const setMenu = open => {
+    document.body.classList.toggle('menu-open', open);
+    burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.setAttribute('aria-hidden', !open);
+  };
+  burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  $$('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if(e.key === 'Escape') setMenu(false); });
+  addEventListener('resize', () => { if(innerWidth > 700) setMenu(false); });
+
+  /* nav hide on scroll down, show on up + scrollspy */
+  const nav = $('.nav'); let lastY = 0;
+  addEventListener('scroll', () => {
+    const y = scrollY; nav.classList.toggle('hide', y > lastY && y > 300 && !document.body.classList.contains('menu-open')); lastY = y;
+  }, {passive:true});
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting) $$('.nav .links a, #menu a.item').forEach(a => a.classList.toggle('act', a.getAttribute('href') === '#' + e.target.id));
+  }), {rootMargin:'-45% 0px -50% 0px'});
+  ['about','work','experience','contact'].forEach(id => spy.observe($('#'+id)));
+
+  /* hero + skill-card spotlight */
+  const hero = $('.hero');
+  hero.addEventListener('mousemove', e => { const b = hero.getBoundingClientRect(); hero.style.setProperty('--mx', (e.clientX-b.left)+'px'); hero.style.setProperty('--my', (e.clientY-b.top)+'px'); });
+  $$('.gs').forEach(g => g.addEventListener('mousemove', e => { const b = g.getBoundingClientRect(); g.style.setProperty('--x', (e.clientX-b.left)+'px'); g.style.setProperty('--y', (e.clientY-b.top)+'px'); }));
+
+  $('#yr').textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
