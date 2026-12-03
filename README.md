@@ -3,8 +3,7 @@
 **Full Stack Developer** from Pathankot, India with **4.5+ years of experience** building client web apps, offline-first PWAs, browser add-ons, and third-party API integrations. I handle the full lifecycle — from database design and APIs to automated tests and production releases.
 
 🌐 **Portfolio:** [naveenkumar555-dev.github.io](https://naveenkumar555-dev.github.io/)  
-💼 **LinkedIn:** [linkedin.com/in/naveen-kumar-484934229](https://www.linkedin.com/in/naveen-kumar-484934229)  
-📫 **Email:** [nkundal555@gmail.com](mailto:nkundal555@gmail.com)
+💼 **LinkedIn:** [linkedin.com/in/naveen-kumar-484934229](https://www.linkedin.com/in/naveen-kumar-484934229)
 
 ---
 
